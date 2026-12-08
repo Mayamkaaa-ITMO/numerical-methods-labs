@@ -15,6 +15,8 @@
 
 ## Запуск
 
+Скрипты сохраняют промежуточные таблицы расчетов в `lab1/results/` и `lab2/results/`, а графики — в папки `figures/` (отчеты в PDF сдаются отдельно).
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate

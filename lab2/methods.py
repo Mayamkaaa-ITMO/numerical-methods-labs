@@ -129,7 +129,7 @@ def grid_search(f, a, b, eps_x=None, budget=None, max_evals_limit=100_000):
         x_hat = 0.5 * (a_res + b_res)
     else:
         a_res, b_res = xs[best_idx - 1], xs[best_idx + 1]
-        # Для равномерной сетки середина [x_{i-1}, x_{i+1}] математически равна x_i
+        # на равномерной сетке середина [x_{i-1}, x_{i+1}] совпадает с x_i
         x_hat = xs[best_idx]
 
     f_hat = eval_f(x_hat)
@@ -171,6 +171,8 @@ def dichotomy(f, a, b, eps_x=None, budget=None, delta=None, max_iter=10_000):
         raise ValueError("Нужно a < b")
     if eps_x is None and budget is None:
         raise ValueError("Нужно задать eps_x или budget")
+    if eps_x is not None and eps_x <= 0:
+        raise ValueError("eps_x должно быть положительным")
     if budget is not None and budget < 3:
         raise ValueError("Бюджет должен быть не меньше 3")
 
@@ -275,6 +277,8 @@ def golden_section(f, a, b, eps_x=None, budget=None, max_iter=10_000):
         raise ValueError("Нужно a < b")
     if eps_x is None and budget is None:
         raise ValueError("Нужно задать eps_x или budget")
+    if eps_x is not None and eps_x <= 0:
+        raise ValueError("eps_x должно быть положительным")
     if budget is not None and budget < 3:
         raise ValueError("Бюджет должен быть не меньше 3")
 
@@ -397,6 +401,8 @@ def fibonacci_search(f, a, b, eps_x=None, budget=None):
     L0 = b - a
     if eps_x is None and budget is None:
         raise ValueError("Нужно задать eps_x или budget")
+    if eps_x is not None and eps_x <= 0:
+        raise ValueError("eps_x должно быть положительным")
     if budget is not None and budget < 3:
         raise ValueError("Бюджет должен быть не меньше 3")
 
@@ -523,7 +529,7 @@ def fibonacci_search(f, a, b, eps_x=None, budget=None):
             else:
                 eta = 0.01 * L
 
-            # Обеспечим машинную различимость known_x и сдвинутой точки
+            # чтобы точки не совпали в float64
             min_step = 1e-12 * max(1.0, abs(known_x))
             eta = max(eta, min_step)
 
@@ -610,6 +616,8 @@ def brent_search(f, a, b, eps_x=1e-6, stop_mode="brent", max_iter=500):
     b = float(b)
     if a >= b:
         raise ValueError("Нужно a < b")
+    if eps_x <= 0:
+        raise ValueError("eps_x должно быть положительным")
     eval_f, get_count, _ = make_eval_counter(f)
 
     eval_f(a)
@@ -649,12 +657,8 @@ def brent_search(f, a, b, eps_x=1e-6, stop_mode="brent", max_iter=500):
             raise ValueError("Неизвестный stop_mode")
 
         use_parabolic = False
-        p_num = 0.0
-        q_den = 0.0
-        r_tmp = 0.0
 
-        # Пробуем параболическую интерполяцию, только если шаг e достаточно велик
-        # и три точки x, w, v попарно различны
+        # пробуем параболу, если |e| > tol1 и x, w, v различны
         if abs(e) > tol1 and x != w and x != v and w != v:
             r_tmp = (x - w) * (fx - fv)
             q_den = (x - v) * (fx - fw)
@@ -690,7 +694,7 @@ def brent_search(f, a, b, eps_x=1e-6, stop_mode="brent", max_iter=500):
         if use_parabolic:
             step_type = "parabolic"
         else:
-            # Резервный шаг золотого сечения в более длинный подынтервал
+            # резервный шаг золотого сечения в большую часть отрезка
             e = (b - x) if x < xm else (a - x)
             d = RESPHI * e
             step_type = "golden"

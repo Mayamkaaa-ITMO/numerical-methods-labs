@@ -101,7 +101,7 @@ def run_section_6_1():
         v_naive = count_naive(a, b, c)
         v_fast = count_fastpow(a, b, c)
         v_iter = count_iter(a, b, c)
-        assert v_naive == v_fast == v_iter, f"Mismatch on {(a, b, c)}"
+        assert v_naive == v_fast == v_iter, f"Расхождение на {(a, b, c)}"
         solutions = [y for y in range(b) if pow(a, y, b) == c]
         rows.append(
             {
@@ -323,34 +323,31 @@ def run_section_7_2():
         )
     out["task_7_2_3_ten_points"] = ten_results
 
-    # 7.2.4 Минимум 3 точки с N(p)=0, где сдвиг одного параметра на 1 дает N(p') > 0
-    zero_cases_candidates = [
-        ((2, 7, 3), "c+1"),     # (2,7,3) N=0 -> (2,7,4) N=2
-        ((3, 11, 2), "c+1"),    # (3,11,2) N=0 -> (3,11,3) N=2
-        ((1, 17, 2), "c-1"),    # (1,17,2) N=0 -> (1,17,1) N=17
+    # 7.2.4 Три точки с N(p) = 0, где единичный сдвиг дает N(p') > 0
+    zero_cases = [
+        ((2, 7, 3), "c+1"),     # N=0 -> (2,7,4), N=2
+        ((3, 11, 2), "c+1"),    # N=0 -> (3,11,3), N=2
+        ((1, 17, 2), "c-1"),    # N=0 -> (1,17,1), N=17
     ]
     zero_examples = []
-    for p, target_label in zero_cases_candidates:
+    for p, target_label in zero_cases:
         n_p = count_iter(*p)
-        if n_p != 0:
-            continue
         for label, p_new in get_perturbations(*p):
             if label == target_label:
                 n_new = count_iter(*p_new)
-                if n_new > 0:
-                    denom = relative_param_change(p, p_new)
-                    s_val = sensitivity_from_values(p, p_new, n_p, n_new)
-                    zero_examples.append(
-                        {
-                            "p": p,
-                            "label": label,
-                            "p_new": p_new,
-                            "N_p": n_p,
-                            "N_new": n_new,
-                            "denom": denom,
-                            "S_reg": s_val,
-                        }
-                    )
+                denom = relative_param_change(p, p_new)
+                s_val = sensitivity_from_values(p, p_new, n_p, n_new)
+                zero_examples.append(
+                    {
+                        "p": p,
+                        "label": label,
+                        "p_new": p_new,
+                        "N_p": n_p,
+                        "N_new": n_new,
+                        "denom": denom,
+                        "S_reg": s_val,
+                    }
+                )
     out["task_7_2_4_zero_examples"] = zero_examples
 
     # 7.2.5 Мини-исследование при b <= 50
@@ -574,7 +571,7 @@ def run_section_8():
         v1 = count_sp_naive(a, b, c)
         v2 = count_sp_fastpow(a, b, c)
         v3 = count_sp_iter(a, b, c)
-        assert v1 == v2 == v3, f"Sparse mismatch on {(a, b, c)}: {v1}, {v2}, {v3}"
+        assert v1 == v2 == v3, f"Расхождение в разреженной модели на {(a, b, c)}: {v1}, {v2}, {v3}"
         checks.append({"a": a, "b": b, "c": c, "naive": v1, "fastpow": v2, "iter": v3})
     out["task_8_3_1_checks"] = checks
     print(f"[8.3.1] Проверено {len(checks)} точек до b=10^5 - все три реализации совпали.")
